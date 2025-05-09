@@ -6,13 +6,15 @@ import controllers.UserRelationshipManager;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.sql.*;
 
 public class User {
-    private final String username;
+    private String username;
     private String bio;
     private String password;
     private final PostManager postManager;
     private final UserRelationshipManager userRelationshipManager;
+    private int userID;
 
     public User(String username, String bio, String password) {
         this.username = username;
@@ -27,6 +29,30 @@ public class User {
         this.postManager = new PostManager(this);
         this.userRelationshipManager = new UserRelationshipManager();
         readCredentialsFromFile();
+    }
+
+    public User(int userID){
+        this.userID = userID;
+        this.postManager = new PostManager(this);
+        this.userRelationshipManager = new UserRelationshipManager();
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
+
+            while (rs.next()){
+                if (userID == rs.getInt("userID")){
+                    this.username = rs.getString("username");
+                    break;
+                }
+            }
+            if (this.username == null){
+                throw new SQLException("Username not found");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 
 

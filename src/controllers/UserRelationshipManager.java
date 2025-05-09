@@ -17,19 +17,19 @@ public class UserRelationshipManager {
     private Map<Integer, List<Integer>> followings = new HashMap<>();
     private Map<Integer, List<Integer>> followers;
 
-    public UserRelationshipManager() {
-        try{
-            conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram",
-                    "root", "");
-            stmt = conn.createStatement();
-
-            followers = readFollowers();
-            followings = readFollowings();
-        }
-        catch(SQLException e){
-            e.printStackTrace();
-        }
-    }
+//    public UserRelationshipManager() {
+//        try{
+//            conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram",
+//                    "root", "");
+//            stmt = conn.createStatement();
+//
+//            followers = readFollowers();
+//            followings = readFollowings();
+//        }
+//        catch(SQLException e){
+//            e.printStackTrace();
+//        }
+//    }
 
     private Map<Integer, List<Integer>> readFollowers() throws SQLException {
         Map<Integer, List<Integer>> followers = new HashMap<>();

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -106,15 +107,15 @@ public class SearchPanel extends JPanel {
         resultsPopup.removeAll();
     }
 
-    private void performSearch(JTextField searchField, String searchQuery) {
+    private void performSearch2(JTextField searchField, String searchQuery) {
         clearResults();
-
         List<String> matchedUsers = new ArrayList<>();
         for (String username : usernames) {
             if (username.toLowerCase().contains(searchQuery.toLowerCase())) {
                 matchedUsers.add(username);
             }
         }
+
 
         if (matchedUsers.isEmpty()) {
             JMenuItem noResultsItem = new JMenuItem("No users found for: " + searchQuery);
@@ -129,6 +130,42 @@ public class SearchPanel extends JPanel {
                 });
                 resultsPopup.add(userItem);
             }
+        }
+        if (searchField.isShowing()) {
+            resultsPopup.setFocusable(false);
+            resultsPopup.show(searchField, 0, searchField.getHeight());
+            resultsPopup.revalidate();
+        }
+    }
+    public void performSearch(JTextField searchField, String searchQuery){
+        clearResults();
+
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
+
+            JMenuItem userNotFound = new JMenuItem("No user found for " + searchQuery);
+            resultsPopup.add(userNotFound);
+            while (rs.next()){
+                if (rs.getString("username").toLowerCase().contains(searchQuery.toLowerCase())){
+                    JMenuItem userItem = new JMenuItem(rs.getString("username"));
+                    userItem.addActionListener(_ -> {
+                        try {
+                            profileOpener.openUserProfile(rs.getInt("userID"));
+                        } catch (SQLException e) {
+                            e.printStackTrace();
+                        }
+                        resultsPopup.setVisible(false);
+                    });
+                    resultsPopup.add(userItem);
+                    resultsPopup.remove(userNotFound);
+                    System.out.println("added " + rs.getString("username"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         if (searchField.isShowing()) {
             resultsPopup.setFocusable(false);

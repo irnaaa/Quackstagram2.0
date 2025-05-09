@@ -20,4 +20,13 @@ public class UserProfileOpener {
         ProfileUI profileUI = new ProfileUI(user);
         profileUI.setVisible(true);
     }
+    public void openUserProfile(int userID) {
+        System.out.println("Opening profile for user: " + userID);
+        User user = new User(userID);
+
+        frame.dispose();
+
+        ProfileUI profileUI = new ProfileUI(user);
+        profileUI.setVisible(true);
+    }
 }
