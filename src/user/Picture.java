@@ -1,6 +1,6 @@
 package user;
 
-import controllers.CurrentUsernameExtractor;
+import controllers.CurrentUserData;
 import controllers.ImageLikesManager;
 
 import java.io.BufferedReader;
@@ -43,7 +43,7 @@ public class Picture {
 
     public boolean isLiked() {
         ImageLikesManager likesManager = new ImageLikesManager();
-        String currentUser = CurrentUsernameExtractor.getUsername();
+        String currentUser = CurrentUserData.getUsername();
         return likesManager.readLikes().getOrDefault(getImageID(), new HashSet<>()).contains(currentUser);
     }
 

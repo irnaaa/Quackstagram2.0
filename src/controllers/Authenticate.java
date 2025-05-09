@@ -6,41 +6,32 @@ import user.User;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.sql.*;
 
 public class Authenticate {
-    private static final String CREDENTIALS_FILE = "src/data/credentials.txt";
+    public static boolean verifyCredentials (String username, String password) {
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
 
-    public static boolean verifyCredentials(String username, String password) {
-        try (BufferedReader reader = new BufferedReader(new FileReader(CREDENTIALS_FILE))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] credentials = line.split(":");
-                if (credentials.length == 3 &&
-                        credentials[0].equals(username) &&
-                        PasswordHasher.verifyPassword(password, credentials[1])) {
-                    return true;
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM usernames JOIN accounts ON usernames.userID = accounts.userID");
+
+            while (rs.next()){
+                if (username.equals(rs.getString("username"))){
+                    if (PasswordHasher.verifyPassword(password, rs.getString("passkey"))){
+                        return true;
+                    }
+                    return false;
                 }
             }
-        } catch (IOException e) {
+            throw new SQLException("User not found");
+        } catch (SQLException e) {
             e.printStackTrace();
         }
         return false;
     }
 
-    public static User getUser(String username, String password) {
-        try (BufferedReader reader = new BufferedReader(new FileReader(CREDENTIALS_FILE))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] credentials = line.split(":");
-                if (credentials.length == 3 &&
-                        credentials[0].equals(username) &&
-                        PasswordHasher.verifyPassword(password, credentials[1])) {
-                    return new User(username, credentials[2], password);
-                }
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return null;
+    public static User getUser(String username) {
+        return new User(username);
     }
 }

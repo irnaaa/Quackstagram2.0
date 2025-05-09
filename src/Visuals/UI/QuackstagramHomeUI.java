@@ -4,7 +4,7 @@ import Visuals.Images.DisplayImage;
 import Visuals.Panels.Home.HomeHeaderPanel;
 import Visuals.Panels.Home.PostPanel;
 import Visuals.Panels.MainPanels.NavigationPanel;
-import controllers.CurrentUsernameExtractor;
+import controllers.CurrentUserData;
 import controllers.HomeController;
 import controllers.HomePostsManager;
 import user.Picture;
@@ -58,7 +58,7 @@ public class QuackstagramHomeUI extends UI {
 
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         homePanel.add(scrollPane, BorderLayout.CENTER);
-        homeController.loadPosts(CurrentUsernameExtractor.getUsername());
+        homeController.loadPosts();
 
         NavigationPanel navigationPanel = new NavigationPanel(this);
         add(navigationPanel, BorderLayout.SOUTH);

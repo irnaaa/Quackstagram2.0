@@ -1,7 +1,7 @@
 package Visuals.Panels.Profile;
 
 import Visuals.Buttons.FollowButton;
-import controllers.CurrentUsernameExtractor;
+import controllers.CurrentUserData;
 import controllers.UserRelationshipManager;
 import user.User;
 
@@ -27,7 +27,7 @@ public class ProfileHeaderPanel extends JPanel {
 
         this.userToDisplay = user;
 
-        String currentUsername = CurrentUsernameExtractor.getUsername();
+        String currentUsername = CurrentUserData.getUsername();
         isCurrentUser = currentUsername.equals(userToDisplay.getUsername());
 
         JPanel topHeaderPanel = buildTopHeaderPanel();
@@ -112,7 +112,7 @@ public class ProfileHeaderPanel extends JPanel {
         }
         else {
             UserRelationshipManager manager = new UserRelationshipManager();
-            followButton = new FollowButton(manager, userToDisplay.getUsername());
+            followButton = new FollowButton(manager, userToDisplay.getUserID());
         }
         return followButton;
     }

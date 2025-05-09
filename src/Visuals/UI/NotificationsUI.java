@@ -2,7 +2,7 @@ package Visuals.UI;
 
 import Visuals.Panels.MainPanels.NavigationPanel;
 import Visuals.Panels.Notifications.NotificationsHeaderPanel;
-import controllers.CurrentUsernameExtractor;
+import controllers.CurrentUserData;
 
 import javax.swing.*;
 import java.awt.*;
@@ -30,7 +30,7 @@ public class NotificationsUI extends UI {
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
 
-        String currentUsername = CurrentUsernameExtractor.getUsername();
+        String currentUsername = CurrentUserData.getUsername();
 
         displayNotifications(currentUsername, contentPanel);
 

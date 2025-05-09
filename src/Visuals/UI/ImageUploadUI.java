@@ -5,6 +5,7 @@ import Visuals.Panels.ImageUpload.ImagePreviewPanel;
 import Visuals.Panels.ImageUpload.ImageUploadHeader;
 import Visuals.Panels.ImageUpload.UploadButtonsPanel;
 import Visuals.Panels.MainPanels.NavigationPanel;
+import controllers.CurrentUserData;
 import controllers.ImageUploadManager;
 
 import javax.swing.*;
@@ -61,7 +62,7 @@ public class ImageUploadUI extends UI {
         if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
             try {
                 File selectedFile = fileChooser.getSelectedFile();
-                String username = uploadManager.getCurrentUsername();
+                String username = CurrentUserData.getUsername();
                 Path savedImagePath = uploadManager.saveImage(selectedFile, username);
                 String imageId = savedImagePath.getFileName().toString().replaceFirst("\\.[^.]+$", "");
                 uploadManager.saveImageMetadata(imageId, username, bioTextArea.getText());

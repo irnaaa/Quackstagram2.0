@@ -19,9 +19,8 @@ public class ImageLikesManager {
     public void likeImage(Picture post) {
         String imageOwner = post.getOwner().getUsername();
         String imageId = post.getImageID();
-        String currentUser = CurrentUsernameExtractor.getUsername();
+        String currentUser = CurrentUserData.getUsername();
         Map<String, Set<String>> likesMap = readLikes();
-
 
         if (isAvailableToLike(currentUser, imageId)) {
             likesMap.computeIfAbsent(imageId, _ -> new HashSet<>()).add(currentUser);

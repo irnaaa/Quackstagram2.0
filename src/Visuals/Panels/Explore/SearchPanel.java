@@ -22,7 +22,7 @@ public class SearchPanel extends JPanel {
 
     public SearchPanel(UserProfileOpener profileOpener) {
         this.profileOpener = profileOpener;
-        this.usernames = loadUsernamesFromFile();
+        this.usernames = loadUsernamesFromDB();
 
         setLayout(new BorderLayout());
 
@@ -76,20 +76,18 @@ public class SearchPanel extends JPanel {
         return searchField;
     }
 
-
-    private List<String> loadUsernamesFromFile() {
+    private List<String> loadUsernamesFromDB() {
         List<String> usernames = new ArrayList<>();
-        Path filePath = Paths.get("src/data", "credentials.txt");
-        try {
-            List<String> lines = Files.readAllLines(filePath);
-            for (String line : lines) {
-                if (!line.isBlank() && line.contains(":")) {
-                    String username = line.split(":")[0].trim();
-                    usernames.add(username);
-                }
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
+
+            while (rs.next()){
+                usernames.add(rs.getString("username"));
             }
-        } catch (IOException e) {
-            System.err.println("Error reading credentials.txt: " + e.getMessage());
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return usernames;
     }
@@ -107,36 +105,6 @@ public class SearchPanel extends JPanel {
         resultsPopup.removeAll();
     }
 
-    private void performSearch2(JTextField searchField, String searchQuery) {
-        clearResults();
-        List<String> matchedUsers = new ArrayList<>();
-        for (String username : usernames) {
-            if (username.toLowerCase().contains(searchQuery.toLowerCase())) {
-                matchedUsers.add(username);
-            }
-        }
-
-
-        if (matchedUsers.isEmpty()) {
-            JMenuItem noResultsItem = new JMenuItem("No users found for: " + searchQuery);
-            noResultsItem.setEnabled(false);
-            resultsPopup.add(noResultsItem);
-        } else {
-            for (String username : matchedUsers) {
-                JMenuItem userItem = new JMenuItem(username);
-                userItem.addActionListener(_ -> {
-                    profileOpener.openUserProfile(username);
-                    resultsPopup.setVisible(false);
-                });
-                resultsPopup.add(userItem);
-            }
-        }
-        if (searchField.isShowing()) {
-            resultsPopup.setFocusable(false);
-            resultsPopup.show(searchField, 0, searchField.getHeight());
-            resultsPopup.revalidate();
-        }
-    }
     public void performSearch(JTextField searchField, String searchQuery){
         clearResults();
 
@@ -144,24 +112,20 @@ public class SearchPanel extends JPanel {
             Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
 
             Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
+            ResultSet rs = stmt.executeQuery("SELECT * FROM usernames");
 
             JMenuItem userNotFound = new JMenuItem("No user found for " + searchQuery);
             resultsPopup.add(userNotFound);
             while (rs.next()){
                 if (rs.getString("username").toLowerCase().contains(searchQuery.toLowerCase())){
+                    int userID = rs.getInt("userID");
                     JMenuItem userItem = new JMenuItem(rs.getString("username"));
                     userItem.addActionListener(_ -> {
-                        try {
-                            profileOpener.openUserProfile(rs.getInt("userID"));
-                        } catch (SQLException e) {
-                            e.printStackTrace();
-                        }
+                        profileOpener.openUserProfile(userID);
                         resultsPopup.setVisible(false);
                     });
                     resultsPopup.add(userItem);
                     resultsPopup.remove(userNotFound);
-                    System.out.println("added " + rs.getString("username"));
                 }
             }
         } catch (SQLException e) {

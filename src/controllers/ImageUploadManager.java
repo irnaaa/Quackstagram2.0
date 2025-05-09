@@ -8,7 +8,6 @@ import java.time.format.DateTimeFormatter;
 public class ImageUploadManager {
     private final String uploadDir = "src/img/uploaded";
     private final String detailsFile = "src/img/image_details.txt";
-    private final String usersFile = "src/data/users.txt";
 
     public ImageUploadManager() {
         ensureDirectoriesExist();
@@ -19,13 +18,6 @@ public class ImageUploadManager {
             Files.createDirectories(Paths.get(uploadDir));
             Files.createFile(Paths.get(detailsFile));
         } catch (IOException ignored) {}
-    }
-
-    public String getCurrentUsername() throws IOException {
-        try (BufferedReader reader = Files.newBufferedReader(Paths.get(usersFile))) {
-            String line = reader.readLine();
-            return (line != null) ? line.split(":")[0] : null;
-        }
     }
 
     public int getNextImageId(String username) throws IOException {

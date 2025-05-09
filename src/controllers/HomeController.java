@@ -16,8 +16,8 @@ public class HomeController {
         this.homePostsManager = new HomePostsManager(displayImage);
     }
 
-    public void loadPosts(String currentUser) {
-        List<Picture> posts = homePostsManager.loadPosts(currentUser);
+    public void loadPosts() {
+        List<Picture> posts = homePostsManager.loadPosts();
         homeUI.displayPosts(posts);
     }
 }

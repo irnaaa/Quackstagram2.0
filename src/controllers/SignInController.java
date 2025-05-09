@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.sql.*;
 
 public class SignInController {
     private SignInUI signInUI;
@@ -18,17 +19,17 @@ public class SignInController {
         this.signInUI = signInUI;
     }
 
-    public boolean handleSignIn(String username, String password) {
+    public void handleSignIn(String username, String password) {
         if (Authenticate.verifyCredentials(username, password)) {
-            User user = Authenticate.getUser(username, password);
+            User user = Authenticate.getUser(username);
             JOptionPane.showMessageDialog(signInUI, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
             signInUI.dispose();
             SwingUtilities.invokeLater(() -> new ProfileUI(user).setVisible(true));
             updateCurrentUser(username);
-            return true;
+//            return true;
         } else {
             JOptionPane.showMessageDialog(signInUI, "Invalid credentials", "Error", JOptionPane.ERROR_MESSAGE);
-            return false;
+//            return false;
         }
     }
 
@@ -38,20 +39,22 @@ public class SignInController {
     }
 
     private void updateCurrentUser(String newUsername) {
-        Path filePath = Paths.get("src/data", "users.txt");
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
 
-        try {
-            String line = Files.readString(filePath).trim();
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
 
-            String status = line.substring(line.indexOf(":"));
-
-            String updatedLine = newUsername + status;
-
-            Files.writeString(filePath, updatedLine);
-
-        } catch (IOException e) {
+            while (rs.next()){
+                if (rs.getString("username").equals(newUsername)){
+                    CurrentUserData.userID = rs.getInt("userID");
+                }
+            }
+        } catch (SQLException e) {
             e.printStackTrace();
         }
+
     }
 }
+
 

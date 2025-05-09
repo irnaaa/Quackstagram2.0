@@ -3,9 +3,6 @@ package user;
 import controllers.PostManager;
 import controllers.UserRelationshipManager;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
 import java.sql.*;
 
 public class User {
@@ -16,19 +13,38 @@ public class User {
     private final UserRelationshipManager userRelationshipManager;
     private int userID;
 
-    public User(String username, String bio, String password) {
-        this.username = username;
-        this.bio = bio;
-        this.password = password;
-        this.postManager = new PostManager(this);
-        this.userRelationshipManager = new UserRelationshipManager();
-    }
+//    public User(String username, String bio, String password, int userID) {
+//        this.username = username;
+//        this.bio = bio;
+//        this.password = password;
+//        this.userID = userID;
+//        this.postManager = new PostManager(this);
+//        this.userRelationshipManager = new UserRelationshipManager();
+//    }
 
     public User(String username) {
         this.username = username;
         this.postManager = new PostManager(this);
         this.userRelationshipManager = new UserRelationshipManager();
-        readCredentialsFromFile();
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
+
+            while (rs.next()){
+                if (username.equals(rs.getString("username"))){
+                    this.userID = rs.getInt("userID");
+                    break;
+                }
+            }
+            if (this.userID == 0){
+                throw new SQLException("User not found");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        readCredentialsFromDatabase();
     }
 
     public User(int userID){
@@ -48,11 +64,12 @@ public class User {
                 }
             }
             if (this.username == null){
-                throw new SQLException("Username not found");
+                throw new SQLException("User not found");
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
+        readCredentialsFromDatabase();
     }
 
 
@@ -69,25 +86,31 @@ public class User {
     }
 
     public int getFollowersCount() {
-        return userRelationshipManager.getFollowers(username).size();
+        return userRelationshipManager.getFollowers(this.userID).size();
     }
 
     public int getFollowingCount() {
-        return userRelationshipManager.getFollowing(this.username).size();
+        return userRelationshipManager.getFollowing(this.userID).size();
     }
 
-    private void readCredentialsFromFile() {
-        String filePath = "src/data/credentials.txt";
-        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split(":", 3);
-                if (parts.length == 3 && parts[0].equals(username)) {
-                    this.password = parts[1];
-                    this.bio = parts[2];
+
+    public int getUserID() {
+        return userID;
+    }
+
+    private void readCredentialsFromDatabase() {
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM ACCOUNTS");
+
+            while (rs.next()){
+                if (rs.getInt("userID") == this.userID){
+                    this.password = rs.getString("passkey");
+                    this.bio = rs.getString("bio");
                 }
             }
-        } catch (IOException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
@@ -97,5 +120,7 @@ public class User {
     public String toString() {
         return username + ":" + bio + ":" + password;
     }
+
+
 
 }

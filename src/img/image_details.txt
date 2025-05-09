@@ -13,7 +13,7 @@ ImageID: ebputnina_2, Username: ebputnina, Bio: HELLO, Timestamp: 2025-02-08 23:
 ImageID: elizabetee_1, Username: elizabetee, Bio: helo, Timestamp: 2025-03-03 12:46:01, Likes: 1
 ImageID: elizabetee_2, Username: elizabetee, Bio: hello, Timestamp: 2025-03-03 15:11:59, Likes: 1
 ImageID: elizabetee_3, Username: elizabetee, Bio: a captionzzz, Timestamp: 2025-03-03 15:12:18, Likes: 2
-ImageID: elizabetee_4, Username: elizabetee, Bio: Enter a caption, Timestamp: 2025-03-04 11:58:20, Likes: 0
+ImageID: elizabetee_4, Username: elizabetee, Bio: Enter a caption, Timestamp: 2025-03-04 11:58:20, Likes: 1
 ImageID: elizabetee_5, Username: elizabetee, Bio: Hi! My name is ajsfagjfasb, Timestamp: 2025-03-04 12:09:22, Likes: 1
 ImageID: elizabetee_6, Username: elizabetee, Bio: Hi! My name is ajsfagjfasb, Timestamp: 2025-03-04 12:09:48, Likes: 2
 ImageID: elizabetee_7, Username: elizabetee, Bio: ajsdgad, Timestamp: 2025-03-04 12:11:42, Likes: 1

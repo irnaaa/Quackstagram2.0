@@ -16,9 +16,10 @@ public class HomePostsManager {
         this.displayImage = displayImage;
     }
 
-    public List<Picture> loadPosts(String currentUser) {
+    public List<Picture> loadPosts() {
         List<Picture> postList = new ArrayList<>();
-        List<String> followedUsers = new UserRelationshipManager().getFollowing(currentUser);
+        List<String> followedUsers = new UserRelationshipManager().getFollowing(CurrentUserData.getUserID());
+        System.out.println(followedUsers);
 
         try (BufferedReader reader = Files.newBufferedReader(Paths.get("src/img", "image_details.txt"))) {
             String line;
@@ -49,7 +50,7 @@ public class HomePostsManager {
 
     public void handleLikeAction(Picture post) {
         ImageLikesManager imageLikesManager = new ImageLikesManager();
-        String currentUsername = CurrentUsernameExtractor.getUsername();
+        String currentUsername = CurrentUserData.getUsername();
         if (currentUsername.isEmpty()) {
             System.err.println("Error: No logged-in user found.");
             return;
