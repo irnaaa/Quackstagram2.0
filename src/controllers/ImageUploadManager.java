@@ -2,12 +2,12 @@ package controllers;
 
 import java.io.*;
 import java.nio.file.*;
+import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class ImageUploadManager {
     private final String uploadDir = "src/img/uploaded";
-    private final String detailsFile = "src/img/image_details.txt";
 
     public ImageUploadManager() {
         ensureDirectoriesExist();
@@ -16,42 +16,51 @@ public class ImageUploadManager {
     private void ensureDirectoriesExist() {
         try {
             Files.createDirectories(Paths.get(uploadDir));
-            Files.createFile(Paths.get(detailsFile));
         } catch (IOException ignored) {}
     }
 
-    public int getNextImageId(String username) throws IOException {
-        int maxId = 0;
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(Paths.get(uploadDir), username + "_*")) {
-            for (Path path : stream) {
-                String fileName = path.getFileName().toString();
-                int idEndIndex = fileName.lastIndexOf('.');
-                if (idEndIndex != -1) {
-                    String idStr = fileName.substring(username.length() + 1, idEndIndex);
-                    try {
-                        maxId = Math.max(maxId, Integer.parseInt(idStr));
-                    } catch (NumberFormatException ignored) {}
-                }
+    public int getNextImageID () throws SQLException {
+        int maxID = 0;
+
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
+
+            String maxIdQuery = "SELECT MAX(imageID) AS maxImageID FROM images";
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery(maxIdQuery);
+            if (rs.next()) {
+                maxID = rs.getInt("maxImageID") + 1;
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
-        return maxId + 1;
+
+        return maxID + 1;
     }
 
-    public Path saveImage(File selectedFile, String username) throws IOException {
-        int imageId = getNextImageId(username);
+    public Path saveImage(File selectedFile, String username) throws Exception {
+        int imageId = getNextImageID();
         String fileExtension = getFileExtension(selectedFile);
-        String newFileName = username + "_" + imageId + "." + fileExtension;
+        String newFileName = imageId + "." + fileExtension;
         Path destPath = Paths.get(uploadDir, newFileName);
         Files.copy(selectedFile.toPath(), destPath, StandardCopyOption.REPLACE_EXISTING);
         return destPath;
     }
 
-    public void saveImageMetadata(String imageId, String username, String bio) throws IOException {
-        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        String imageEntry = String.format("ImageID: %s, Username: %s, Bio: %s, Timestamp: %s, Likes: 0%n",
-                imageId, username, bio, timestamp);
+    public void saveImageMetadata(int imageId, String username, String caption) throws SQLException {
+        Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
+        Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
+                String sql = "Insert into images (imageID, username, caption, post_time_stamp, likes_number) values (?, ?, ?, ?, ?)";
+                PreparedStatement pstmt = conn.prepareStatement(sql);
+                pstmt.setInt(1, imageId);
+                pstmt.setString(2, username);
+                pstmt.setString(3, caption);
+                pstmt.setTimestamp(4, timestamp);
+                pstmt.setInt(5, 0);
+                pstmt.executeUpdate();
 
-        Files.write(Paths.get(detailsFile), imageEntry.getBytes(), StandardOpenOption.APPEND);
+
+
     }
 
     private String getFileExtension(File file) {

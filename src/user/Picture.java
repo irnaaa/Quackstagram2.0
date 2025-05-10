@@ -7,6 +7,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -18,7 +19,7 @@ public class Picture {
     private int likesCount;
     private final List<String> comments;
 
-    public Picture(String imageId, String imagePath, String caption, String timestamp, int likesCount) {
+    public Picture(int imageId, String imagePath, String caption, String timestamp, int likesCount) {
         this.imagePath = imagePath;
         this.caption = caption;
         this.timestamp = timestamp;
@@ -44,7 +45,7 @@ public class Picture {
     public boolean isLiked() {
         ImageLikesManager likesManager = new ImageLikesManager();
         String currentUser = CurrentUserData.getUsername();
-        return likesManager.readLikes().getOrDefault(getImageID2(), new ArrayList<>()).contains(currentUser);
+        return likesManager.readLikes().getOrDefault(getImageID(), new ArrayList<>()).contains(currentUser);
     }
 
 
@@ -55,11 +56,7 @@ public class Picture {
     public String getTimestamp() { return timestamp; }
 
 
-    public String getImageID() {
-        return new File(this.getImagePath()).getName().split("\\.")[0];
-    }
-
-    public int getImageID2() {
+    public int getImageID() {
         try {
             String filename = new File(this.getImagePath()).getName().split("\\.")[0];
             return Integer.parseInt(filename);
@@ -69,24 +66,22 @@ public class Picture {
     }
 
     public User getOwner() {
-        String filePath = "src/img/image_details.txt";
-        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
-            String line;
+        int imageId = getImageID();
 
-            while ((line = reader.readLine()) != null) {
-                if (line.contains("ImageID: " + this.getImageID() + ",")) {
-                    String[] parts = line.split(", ");
-                    for (String part : parts) {
-                        if (part.startsWith("Username: ")) {
-                            return new User(part.split(": ")[1]);
-                        }
-                    }
+        try {
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM images");
+            while (rs.next()) {
+                if (rs.getInt("imageID") == imageId) {
+                    String username = rs.getString("username");
+                    return new User(username);
                 }
             }
-        } catch (IOException e) {
-            System.err.println("Error reading file: " + e.getMessage());
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+
         return null;
     }
-
 }

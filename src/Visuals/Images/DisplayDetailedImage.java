@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -67,25 +68,31 @@ public class DisplayDetailedImage {
         }
     }
 
-    public void readImageDetails() {
-        Path detailsPath = Paths.get("src/img", "image_details.txt");
-        String imageId = new File(imagePath).getName().split("\\.")[0];
 
-        try (Stream<String> lines = Files.lines(detailsPath)) {
-            List<String> matchedLines = lines.filter(line -> line.contains("ImageID: " + imageId)).toList();
-            if (!matchedLines.isEmpty()) {
-                String details = matchedLines.get(0);
-                String[] parts = details.split(", ");
-                if (parts.length >= 5) {
-                    username = parts[1].split(": ")[1];
-                    bio = parts[2].split(": ")[1];
-                    timestampString = parts[3].split(": ")[1];
-                    likes = Integer.parseInt(parts[4].split(": ")[1]);
-                }
-            }
-        } catch (IOException ex) {
-            ex.printStackTrace();
+    public void readImageDetails() {
+        int imageId = 0;
+        try {
+            String filename = new File(imagePath).getName().split("\\.")[0];
+            imageId = Integer.parseInt(filename);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Filename does not contain a valid integer ID", e);
         }
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM images");
+            while (rs.next()){
+               if (rs.getInt("imageID") == imageId){
+                   username = rs.getString("username");
+                   bio = rs.getString("caption");
+                   timestampString = rs.getString("post_time_stamp");
+                   likes = rs.getInt("likes_number");
+               }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
     }
 
     public String getUsername() {

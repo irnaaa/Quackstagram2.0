@@ -14,6 +14,7 @@ import java.awt.event.ActionEvent;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.sql.SQLException;
 
 public class ImageUploadUI extends UI {
     private final ImageUploadManager uploadManager;
@@ -64,7 +65,7 @@ public class ImageUploadUI extends UI {
                 File selectedFile = fileChooser.getSelectedFile();
                 String username = CurrentUserData.getUsername();
                 Path savedImagePath = uploadManager.saveImage(selectedFile, username);
-                String imageId = savedImagePath.getFileName().toString().replaceFirst("\\.[^.]+$", "");
+                int imageId = Integer.parseInt(savedImagePath.getFileName().toString().replaceFirst("\\.[^.]+$", ""));
                 uploadManager.saveImageMetadata(imageId, username, bioTextArea.getText());
 
                 imagePreviewLabel.setIcon(new ImageIcon(savedImagePath.toString()));
@@ -73,6 +74,10 @@ public class ImageUploadUI extends UI {
 
             } catch (IOException e) {
                 JOptionPane.showMessageDialog(this, "Error saving image: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            } catch(SQLException e){
+                e.printStackTrace();
+            } catch(Exception e){
+                e.printStackTrace();
             }
         }
     }

@@ -4,6 +4,6 @@ import Visuals.Panels.MainPanels.HeaderPanel;
 
 public class ImageUploadHeader extends HeaderPanel {
     public ImageUploadHeader() {
-        super("New Post", "img/header/header2.png");
+        super("New Post", "src/img/header/header2.png");
     }
 }

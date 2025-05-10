@@ -29,7 +29,7 @@ public class ImageLikesManager {
     }
 
     public void likeImage(Picture post) throws SQLException {
-        int imageId = post.getImageID2();
+        int imageId = post.getImageID();
         String currentUser = CurrentUserData.getUsername();
 
         boolean hasLiked = false;

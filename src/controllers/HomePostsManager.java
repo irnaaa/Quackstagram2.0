@@ -4,7 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.*;
 
 import Visuals.Images.DisplayImage;
@@ -17,33 +17,32 @@ public class HomePostsManager {
         this.displayImage = displayImage;
     }
 
+
     public List<Picture> loadPosts() {
         List<Picture> postList = new ArrayList<>();
         List<String> followedUsers = new UserRelationshipManager().getFollowing(CurrentUserData.getUserID());
-        System.out.println(followedUsers);
 
-        try (BufferedReader reader = Files.newBufferedReader(Paths.get("src/img", "image_details.txt"))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] details = line.split(", ");
-                if (details.length < 5) {
-                    continue;
-                }
-                String imagePoster = details[1].split(": ")[1];
-                if (followedUsers.contains(imagePoster)) {
-                    String imageId = details[0].split(": ")[1];
-                    String imagePath = "src/img/uploaded/" + details[0].split(": ")[1] + ".png"; // Assuming PNG format
-                    String description = details[2].split(": ")[1];
-                    String timestamp = details[3].split(": ")[1];
-                    int likes = Integer.parseInt(details[4].split(": ")[1]);
+        try{
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
-                    Picture post = new Picture(imageId, imagePath, description, timestamp, likes);
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM images");
+
+            while (rs.next()){
+                if(followedUsers.contains(rs.getString("username"))){
+                    int imageId = rs.getInt("imageID");
+                    String imagePath = "src/img/uploaded/" + imageId + ".png";
+                    String caption = rs.getString("caption");
+                    String timestamp = rs.getString("post_time_stamp");
+                    int likesNumber = rs.getInt("likes_number");
+                    Picture post = new Picture(imageId, imagePath, caption, timestamp, likesNumber);
                     postList.add(post);
                 }
             }
-        } catch (IOException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
+
 
         postList.sort(Comparator.comparing(Picture::getTimestamp).reversed());
         return postList;
@@ -61,16 +60,5 @@ public class HomePostsManager {
         } catch (SQLException e){
             e.printStackTrace();
         }
-    }
-
-    public Picture getPictureFromPostData(String[] postData) {
-        String user = postData[0];
-        String caption = postData[1];
-        String likesCountString = postData[2].replace("Likes: ", "");
-        int likesCount = Integer.parseInt(likesCountString);
-        String imagePath = postData[3];
-        String timestamp = postData[4];
-
-        return new Picture(imagePath, user, caption, timestamp, likesCount);
     }
 }

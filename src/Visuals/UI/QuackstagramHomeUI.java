@@ -13,8 +13,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-import static Visuals.Panels.Home.ContentPanelPopulator.populateContentPanel;
-import static controllers.SampleDataGenerator.createSampleData;
 
 public class QuackstagramHomeUI extends UI {
 
@@ -52,8 +50,6 @@ public class QuackstagramHomeUI extends UI {
         JScrollPane scrollPane = new JScrollPane(contentPanel);
 
         scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER); // Never allow
-        String[][] sampleData = createSampleData();
-        populateContentPanel(contentPanel, sampleData, homePostsManager);
         add(scrollPane, BorderLayout.CENTER);
 
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
