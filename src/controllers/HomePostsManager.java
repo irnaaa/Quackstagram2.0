@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.sql.SQLException;
 import java.util.*;
 
 import Visuals.Images.DisplayImage;
@@ -55,7 +56,11 @@ public class HomePostsManager {
             System.err.println("Error: No logged-in user found.");
             return;
         }
-        imageLikesManager.likeImage(post);
+        try {
+            imageLikesManager.likeImage(post);
+        } catch (SQLException e){
+            e.printStackTrace();
+        }
     }
 
     public Picture getPictureFromPostData(String[] postData) {

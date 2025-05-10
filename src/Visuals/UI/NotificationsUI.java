@@ -10,14 +10,27 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class NotificationsUI extends UI {
-    public NotificationsUI() {
+    Connection conn;
+    Statement stmt;
+    public NotificationsUI(){
         super();
         setTitle("Notifications");
+        try {
+            conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
+            stmt = conn.createStatement();
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
         initializeUI();
     }
 
@@ -40,36 +53,38 @@ public class NotificationsUI extends UI {
     }
 
     private void displayNotifications(String currentUsername, JPanel contentPanel) {
-        try (BufferedReader reader = Files.newBufferedReader(Paths.get("src/data", "notifications.txt"))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(";");
-                if (parts[0].trim().equals(currentUsername)) {
+        List<Integer> images = new ArrayList();
+        try{
+            ResultSet rs = stmt.executeQuery("SELECT * FROM images");
+            while (rs.next()) {
+                if (rs.getString("username").equals(currentUsername)) {
+                    images.add(rs.getInt("imageID"));
+                }
+            }
 
-                    String userWhoLiked = parts[1].trim();
-                    String timestamp = parts[3].trim();
+            ResultSet rs2 = stmt.executeQuery("SELECT * FROM likes");
+            while (rs2.next()) {
+                if (images.contains(rs2.getInt("imageID"))){
+                    String userWhoLiked = rs2.getString("username");
+                    Timestamp timestamp = rs2.getTimestamp("timestamp");
                     String notificationMessage = userWhoLiked + " liked your picture - " + getElapsedTime(timestamp);
-
                     JPanel notificationPanel = new JPanel(new BorderLayout());
                     notificationPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-
                     JLabel notificationLabel = new JLabel(notificationMessage);
                     notificationPanel.add(notificationLabel, BorderLayout.CENTER);
-
-
                     contentPanel.add(notificationPanel);
                 }
             }
-        } catch (IOException e) {
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
+
     }
 
-    private String getElapsedTime(String timestamp) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        LocalDateTime timeOfNotification = LocalDateTime.parse(timestamp, formatter);
+    private String getElapsedTime(Timestamp timestamp) {
+        LocalDateTime timeOfNotification = timestamp.toLocalDateTime();
         LocalDateTime currentTime = LocalDateTime.now();
-
         long daysBetween = ChronoUnit.DAYS.between(timeOfNotification, currentTime);
         long hoursBetween = ChronoUnit.HOURS.between(timeOfNotification, currentTime);
         long minutesBetween = ChronoUnit.MINUTES.between(timeOfNotification, currentTime);

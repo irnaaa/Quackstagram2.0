@@ -44,7 +44,7 @@ public class Picture {
     public boolean isLiked() {
         ImageLikesManager likesManager = new ImageLikesManager();
         String currentUser = CurrentUserData.getUsername();
-        return likesManager.readLikes().getOrDefault(getImageID(), new HashSet<>()).contains(currentUser);
+        return likesManager.readLikes().getOrDefault(getImageID2(), new ArrayList<>()).contains(currentUser);
     }
 
 
@@ -57,6 +57,15 @@ public class Picture {
 
     public String getImageID() {
         return new File(this.getImagePath()).getName().split("\\.")[0];
+    }
+
+    public int getImageID2() {
+        try {
+            String filename = new File(this.getImagePath()).getName().split("\\.")[0];
+            return Integer.parseInt(filename);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Filename does not contain a valid integer ID", e);
+        }
     }
 
     public User getOwner() {
