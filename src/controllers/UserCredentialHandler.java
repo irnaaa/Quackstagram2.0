@@ -21,7 +21,7 @@ public class UserCredentialHandler {
 
     public boolean doesUsernameExist (String usernameInput){
         try{
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
             Statement stmt = conn.createStatement();
             ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
@@ -50,7 +50,7 @@ public class UserCredentialHandler {
     public void saveCredentials(String username, String password, String bio) {
         String encodedPassword = PasswordHasher.encodePassword(password);
         try {
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
             String maxIdQuery = "SELECT MAX(userID) AS maxUserID FROM usernames";
             Statement stmt = conn.createStatement();

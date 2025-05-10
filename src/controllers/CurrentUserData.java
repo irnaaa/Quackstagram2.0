@@ -9,7 +9,7 @@ public class CurrentUserData {
     public static String getUsername() {
         if (username == null) {
             try {
-                Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+                Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
                 Statement stmt = conn.createStatement();
                 ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");

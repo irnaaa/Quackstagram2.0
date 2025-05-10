@@ -79,7 +79,7 @@ public class SearchPanel extends JPanel {
     private List<String> loadUsernamesFromDB() {
         List<String> usernames = new ArrayList<>();
         try{
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
             Statement stmt = conn.createStatement();
             ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
 
@@ -109,7 +109,7 @@ public class SearchPanel extends JPanel {
         clearResults();
 
         try{
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
             Statement stmt = conn.createStatement();
             ResultSet rs = stmt.executeQuery("SELECT * FROM usernames");

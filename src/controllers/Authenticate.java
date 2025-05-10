@@ -11,7 +11,7 @@ import java.sql.*;
 public class Authenticate {
     public static boolean verifyCredentials (String username, String password) {
         try{
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
             Statement stmt = conn.createStatement();
             ResultSet rs = stmt.executeQuery("SELECT * FROM usernames JOIN accounts ON usernames.userID = accounts.userID");

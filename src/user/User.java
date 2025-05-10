@@ -27,7 +27,7 @@ public class User {
         this.postManager = new PostManager(this);
         this.userRelationshipManager = new UserRelationshipManager();
         try{
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
             Statement stmt = conn.createStatement();
             ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
@@ -52,7 +52,7 @@ public class User {
         this.postManager = new PostManager(this);
         this.userRelationshipManager = new UserRelationshipManager();
         try{
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
             Statement stmt = conn.createStatement();
             ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
@@ -100,7 +100,7 @@ public class User {
 
     private void readCredentialsFromDatabase() {
         try{
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "");
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
             Statement stmt = conn.createStatement();
             ResultSet rs = stmt.executeQuery("SELECT * FROM ACCOUNTS");
 

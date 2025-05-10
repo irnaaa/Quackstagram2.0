@@ -12,7 +12,7 @@ public class UserRelationshipManager {
     public UserRelationshipManager() {
         try{
             conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram",
-                    "root", "");
+                    "root", "123456");
             stmt = conn.createStatement();
         }
         catch(SQLException e){
