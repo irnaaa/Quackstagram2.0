@@ -55,7 +55,7 @@ public class NotificationsUI extends UI {
     private void displayNotifications(String currentUsername, JPanel contentPanel) {
         List<Integer> images = new ArrayList();
         try{
-            ResultSet rs = stmt.executeQuery("SELECT * FROM images");
+            ResultSet rs = stmt.executeQuery("SELECT username, imageID FROM images");
             while (rs.next()) {
                 if (rs.getString("username").equals(currentUsername)) {
                     images.add(rs.getInt("imageID"));

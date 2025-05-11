@@ -24,7 +24,7 @@ public class UserCredentialHandler {
             Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
             Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
+            ResultSet rs = stmt.executeQuery("SELECT username FROM USERNAMES");
 
             while (rs.next()){
                 if (rs.getString("username").equals(usernameInput)){

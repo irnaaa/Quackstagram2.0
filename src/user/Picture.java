@@ -71,7 +71,7 @@ public class Picture {
         try {
             Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
             Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery("SELECT * FROM images");
+            ResultSet rs = stmt.executeQuery("SELECT imageID, username FROM images");
             while (rs.next()) {
                 if (rs.getInt("imageID") == imageId) {
                     String username = rs.getString("username");
