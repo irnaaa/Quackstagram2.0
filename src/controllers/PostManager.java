@@ -24,8 +24,6 @@ public class PostManager {
         return pictures;
     }
 
-
-
     private void readPicturesFromDB() {
         try {
             Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");

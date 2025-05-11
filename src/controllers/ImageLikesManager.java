@@ -84,7 +84,6 @@ public class ImageLikesManager {
             pstmt.setInt(1, imageId);
             pstmt.setString(2, username);
             pstmt.executeUpdate();
-            System.out.println("like deleted for " + username);
     }
 
     private void updateImagesDB(int imageId, int likesNumber) throws SQLException {

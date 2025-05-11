@@ -1,6 +1,5 @@
 package Visuals.Buttons;
 
-
 import Visuals.UI.ProfileUI;
 import controllers.CurrentUserData;
 import user.User;
@@ -12,13 +11,10 @@ public class ProfileButton extends Buttons {
         super("src/img/icons/profile.png", frame);
     }
 
-
     protected void performAction() {
         initialFrame.dispose();
-        int loggedInUsername = CurrentUserData.userID;
 
-
-        User user = new User(loggedInUsername);
+        User user = new User(CurrentUserData.getUserID());
         ProfileUI profileUI = new ProfileUI(user);
         profileUI.setVisible(true);
     }

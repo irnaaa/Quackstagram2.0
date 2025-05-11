@@ -21,15 +21,13 @@ public class SignInController {
 
     public void handleSignIn(String username, String password) {
         if (Authenticate.verifyCredentials(username, password)) {
+            updateCurrentUser(username);
             User user = Authenticate.getUser(username);
             JOptionPane.showMessageDialog(signInUI, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
             signInUI.dispose();
             SwingUtilities.invokeLater(() -> new ProfileUI(user).setVisible(true));
-            updateCurrentUser(username);
-//            return true;
         } else {
             JOptionPane.showMessageDialog(signInUI, "Invalid credentials", "Error", JOptionPane.ERROR_MESSAGE);
-//            return false;
         }
     }
 
@@ -47,7 +45,7 @@ public class SignInController {
 
             while (rs.next()){
                 if (rs.getString("username").equals(newUsername)){
-                    CurrentUserData.userID = rs.getInt("userID");
+                    CurrentUserData.setUserID(rs.getInt("userID"));
                 }
             }
         } catch (SQLException e) {

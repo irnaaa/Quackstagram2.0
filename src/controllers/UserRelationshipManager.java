@@ -73,7 +73,6 @@ public class UserRelationshipManager {
             pstmt.setInt(1, followedID);
             pstmt.setInt(2, followerID);
             pstmt.executeUpdate();
-            System.out.println("Relationship added successfully.");
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -84,12 +83,7 @@ public class UserRelationshipManager {
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, followedID);
             pstmt.setInt(2, followerID);
-            int rowsAffected = pstmt.executeUpdate();
-            if (rowsAffected > 0) {
-                System.out.println("Relationship removed successfully.");
-            } else {
-                System.out.println("No such relationship found.");
-            }
+            pstmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -101,7 +95,6 @@ public class UserRelationshipManager {
             while (rs.next()) {
                 if (rs.getInt("followedID") == followedID &&
                         rs.getInt("followerID") == followerID) {
-                    System.out.println("Relationship already followed.");
                     return true;
                 }
             }

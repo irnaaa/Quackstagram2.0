@@ -1,63 +1,49 @@
 package Visuals.Panels.Profile;
 
+import user.Picture;
 import user.User;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.stream.Stream;
+import java.util.List;
 
 public class ProfileContentPanel extends JPanel {
 
     private static final int WIDTH = 300;
     private static final int GRID_IMAGE_SIZE = WIDTH /3;
-    private final User currentUser;
+    private final User user;
 
-    public ProfileContentPanel(User currentUser) {
-        this.currentUser = currentUser;
+    public ProfileContentPanel(User user) {
+        this.user = user;
         setLayout(new GridLayout(0,3,5,5));
 
     }
 
-    public void initializeImageGrid(){
+    public void initializeImageGrid () {
         removeAll();
+        List<Picture> pictures = user.getPosts();
 
-        Path imageDir = Paths.get("src/img", "uploaded");
-        try (Stream<Path> paths = Files.list(imageDir)) {
-            paths.filter(path -> path.getFileName().toString().startsWith(currentUser.getUsername() + "_"))
+        for (Picture picture : pictures) {
+            ImageIcon imageIcon = new ImageIcon(new ImageIcon(picture.getImagePath())
+                    .getImage()
+                    .getScaledInstance(GRID_IMAGE_SIZE, GRID_IMAGE_SIZE, Image.SCALE_SMOOTH)
+            );
 
-                    .forEach(path -> {
-                        ImageIcon imageIcon = new ImageIcon(
-                                new ImageIcon(path.toString())
-                                        .getImage()
-                                        .getScaledInstance(GRID_IMAGE_SIZE, GRID_IMAGE_SIZE, Image.SCALE_SMOOTH)
-                        );
+            JLabel imageLabel = new JLabel(imageIcon);
+            imageLabel.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    displayImage(imageIcon);
 
-                        JLabel imageLabel = new JLabel(imageIcon);
-                        imageLabel.addMouseListener(new MouseAdapter() {
-                            @Override
-                            public void mouseClicked(MouseEvent e) {
-                                displayImage(imageIcon);
+                }
+            });
 
-                            }
-                        });
-
-                        add(imageLabel);
-
-                    });
-
-        } catch (IOException e){
-            e.printStackTrace();
+            add(imageLabel);
         }
-
         revalidate();
         repaint();
-
     }
 
     private void displayImage(ImageIcon image){

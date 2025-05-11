@@ -64,7 +64,7 @@ public class ImageUploadUI extends UI {
             try {
                 File selectedFile = fileChooser.getSelectedFile();
                 String username = CurrentUserData.getUsername();
-                Path savedImagePath = uploadManager.saveImage(selectedFile, username);
+                Path savedImagePath = uploadManager.saveImage(selectedFile);
                 int imageId = Integer.parseInt(savedImagePath.getFileName().toString().replaceFirst("\\.[^.]+$", ""));
                 uploadManager.saveImageMetadata(imageId, username, bioTextArea.getText());
 

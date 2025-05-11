@@ -4,6 +4,7 @@ import controllers.PostManager;
 import controllers.UserRelationshipManager;
 
 import java.sql.*;
+import java.util.List;
 
 public class User {
     private String username;
@@ -24,8 +25,6 @@ public class User {
 
     public User(String username) {
         this.username = username;
-        this.postManager = new PostManager(this);
-        this.userRelationshipManager = new UserRelationshipManager();
         try{
             Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
@@ -45,15 +44,15 @@ public class User {
             e.printStackTrace();
         }
         readCredentialsFromDatabase();
+
+        this.postManager = new PostManager(this);
+        this.userRelationshipManager = new UserRelationshipManager();
     }
 
     public User(int userID){
         this.userID = userID;
-        this.postManager = new PostManager(this);
-        this.userRelationshipManager = new UserRelationshipManager();
         try{
             Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
-
             Statement stmt = conn.createStatement();
             ResultSet rs = stmt.executeQuery("SELECT * FROM USERNAMES");
 
@@ -70,6 +69,9 @@ public class User {
             e.printStackTrace();
         }
         readCredentialsFromDatabase();
+
+        this.postManager = new PostManager(this);
+        this.userRelationshipManager = new UserRelationshipManager();
     }
 
 
@@ -79,6 +81,10 @@ public class User {
 
     public String getBio() {
         return bio;
+    }
+
+    public List<Picture> getPosts() {
+        return this.postManager.getPictures();
     }
 
     public int getPostsCount() {

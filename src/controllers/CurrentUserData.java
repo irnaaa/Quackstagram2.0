@@ -4,10 +4,12 @@ import java.sql.*;
 
 public class CurrentUserData {
     private static String username;
-    public static int userID;
+    private static int userID;
 
     public static String getUsername() {
-        if (username == null) {
+        if (username != null) {
+            return username;
+        } else {
             try {
                 Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/quakstagram", "root", "123456");
 
@@ -16,15 +18,16 @@ public class CurrentUserData {
 
                 while (rs.next()) {
                     if (rs.getInt("userID") == userID) {
-                        username = rs.getString("username");
-                        break;
+                         username = rs.getString("username");
+                         return username;
                     }
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
             }
         }
-        return username;
+
+        return "no username found";
     }
 
     public static int getUserID() {
@@ -39,5 +42,9 @@ public class CurrentUserData {
             e.printStackTrace();
         }
         return -1;
+    }
+
+    public static void setUserID(int userID) {
+        CurrentUserData.userID = userID;
     }
 }
